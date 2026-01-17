@@ -1,0 +1,91 @@
+import pygame
+import random
+import sys
+
+# Initialize Pygame
+pygame.init()
+
+# Screen dimensions
+WIDTH, HEIGHT = 500, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Car Racing Game")
+
+# Colors
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+RED = (200, 0, 0)
+BLUE = (0, 0, 255)
+GRAY = (100, 100, 100)
+
+# Clock
+clock = pygame.time.Clock()
+
+# Player car setup
+car_width, car_height = 50, 90
+car_x = WIDTH // 2 - car_width // 2
+car_y = HEIGHT - car_height - 10
+car_speed = 8
+
+# Enemy car setup
+enemy_width, enemy_height = 50, 90
+enemy_x = random.randint(50, WIDTH - 50 - enemy_width)
+enemy_y = -enemy_height
+enemy_speed = 6
+
+# Score setup
+score = 0
+font = pygame.font.SysFont("Arial", 35)
+
+def draw_text(text, color, x, y):
+    label = font.render(text, True, color)
+    screen.blit(label, (x, y))
+
+def draw_car(x, y, color):
+    pygame.draw.rect(screen, color, (x, y, car_width, car_height))
+
+# Game loop
+running = True
+while running:
+    clock.tick(60)
+    screen.fill(GRAY)
+
+    # Event handling
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    # Controls
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] and car_x > 0:
+        car_x -= car_speed
+    if keys[pygame.K_RIGHT] and car_x < WIDTH - car_width:
+        car_x += car_speed
+
+    # Move enemy
+    enemy_y += enemy_speed
+
+    # Respawn enemy
+    if enemy_y > HEIGHT:
+        enemy_y = -enemy_height
+        enemy_x = random.randint(50, WIDTH - 50 - enemy_width)
+        score += 1
+        enemy_speed += 0.2  # Gradual difficulty increase
+
+    # Collision check
+    if (car_y < enemy_y + enemy_height and
+        car_y + car_height > enemy_y and
+        car_x < enemy_x + enemy_width and
+        car_x + car_width > enemy_x):
+        draw_text("GAME OVER!", RED, WIDTH // 2 - 100, HEIGHT // 2)
+        pygame.display.update()
+        pygame.time.wait(2000)
+        pygame.quit()
+        sys.exit()
+
+    # Draw everything
+    draw_car(car_x, car_y, BLUE)
+    draw_car(enemy_x, enemy_y, RED)
+    draw_text(f"Score: {score}", WHITE, 10, 10)
+
+    pygame.display.update()
